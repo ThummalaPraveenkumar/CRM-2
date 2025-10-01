@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modem-CRM - Professional Business Management</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #f59e0b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f8fafc;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-600: #4b5563;
+            --gray-800: #1f2937;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius: 8px;
+            --transition: all 0.3s ease;
+        }
+
+        .dark-mode {
+            --primary: #818cf8;
+            --primary-dark: #6366f1;
+            --light: #111827;
+            --gray-100: #1f2937;
+            --gray-200: #374151;
+            --gray-300: #4b5563;
+            --gray-600: #d1d5db;
+            --gray-800: #f9fafb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--light);
+            color: var(--gray-800);
+            line-height: 1.6;
+            transition: var(--transition);
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1.5rem 0;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            z-index: 100;
+        }
+
+        .sidebar.collapsed {
+            width: 70px;
+        }
+
+        .sidebar-header {
+            padding: 0 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo-icon {
+            font-size: 1.75rem;
+        }
+
+        .toggle-sidebar {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .toggle-sidebar:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .menu-item {
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: white;
+        }
+
+        .menu-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .menu-text {
+            transition: var(--transition);
+        }
+
+        .sidebar.collapsed .menu-text {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Topbar */
+        .topbar {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            z-index: 50;
+            transition: var(--transition);
+        }
+
+        .dark-mode .topbar {
+            background: var(--gray-100);
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: var(--gray-100);
+            border-radius: 50px;
+            padding: 0.5rem 1rem;
+            width: 400px;
+            transition: var(--transition);
+        }
+
+        .dark-mode .search-bar {
+            background: var(--gray-200);
+        }
+
+        .search-bar input {
+            background: transparent;
+            border: none;
+            outline: none;
+            padding: 0.25rem 0.5rem;
+            width: 100%;
+            color: var(--gray-800);
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle, .notifications {
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            color: var(--gray-600);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover, .notifications:hover {
+            color: var(--primary);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background: var(--gray-100);
+            transition: var(--transition);
+        }
+
+        .dark-mode .content {
+            background: var(--gray-200);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .dark-mode .card {
+            background: var(--gray-100);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--gray-300);
+            color: var(--gray-600);
+        }
+
+        .btn-outline:hover {
+            background: var(--gray-100);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border-left: 4px solid var(--primary);
+        }
+
+        .dark-mode .stat-card {
+            background: var(--gray-100);
+        }
+
+        .stat-card.warning {
+            border-left-color: var(--warning);
+        }
+
+        .stat-card.success {
+            border-left-color: var(--success);
+        }
+
+        .stat-card.danger {
+            border-left-color: var(--danger);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-title {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--gray-600);
+            text-transform: uppercase;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-change {
+            font-size: 0.875rem;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .stat-change.negative {
+            color: var(--danger);
+        }
+
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .dark-mode .table-container {
+            background: var(--gray-100);
+        }
+
+        .table-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+
+        .table-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        th {
+            background: var(--gray-100);
+            font-weight: 600;
+            color: var(--gray-600);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+        }
+
+        .dark-mode th {
+            background: var(--gray-200);
+        }
+
+        tr:hover {
+            background: var(--gray-100);
+        }
+
+        .dark-mode tr:hover {
+            background: var(--gray-300);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .badge-primary {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--gray-100);
+            color: var(--gray-600);
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-icon:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Forms */
+        .form-container {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .dark-mode .form-container {
+            background: var(--gray-100);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-800);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+            background: white;
+            color: var(--gray-800);
+            transition: var(--transition);
+        }
+
+        .dark-mode .form-control {
+            background: var(--gray-200);
+            border-color: var(--gray-300);
+            color: var(--gray-800);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        /* Pipeline */
+        .pipeline {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .pipeline-stage {
+            background: var(--gray-100);
+            border-radius: var(--radius);
+            padding: 1rem;
+            min-height: 500px;
+        }
+
+        .dark-mode .pipeline-stage {
+            background: var(--gray-200);
+        }
+
+        .stage-header {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid;
+            text-align: center;
+        }
+
+        .stage-lead { border-color: #f59e0b; color: #f59e0b; }
+        .stage-proposal { border-color: #3b82f6; color: #3b82f6; }
+        .stage-negotiation { border-color: #8b5cf6; color: #8b5cf6; }
+        .stage-closed-won { border-color: #10b981; color: #10b981; }
+        .stage-closed-lost { border-color: #ef4444; color: #ef4444; }
+
+        .deal-card {
+            background: white;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            cursor: move;
+            transition: var(--transition);
+            border-left: 4px solid var(--primary);
+        }
+
+        .dark-mode .deal-card {
+            background: var(--gray-100);
+        }
+
+        .deal-card h4 {
+            margin-bottom: 0.5rem;
+            color: var(--gray-800);
+        }
+
+        .deal-value {
+            font-weight: 700;
+            color: var(--success);
+            margin-bottom: 0.5rem;
+        }
+
+        .deal-contact {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        /* Charts */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+
+        .dark-mode .chart-container {
+            background: var(--gray-100);
+        }
+
+        .chart-placeholder {
+            height: 300px;
+            background: var(--gray-100);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-600);
+            font-size: 0.875rem;
+        }
+
+        .dark-mode .chart-placeholder {
+            background: var(--gray-200);
+        }
+
+        /* Activity Timeline */
+        .activity-timeline {
+            margin-top: 2rem;
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .timeline-item:before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: -1.5rem;
+            width: 2px;
+            background: var(--gray-300);
+        }
+
+        .timeline-item:last-child:before {
+            display: none;
+        }
+
+        .timeline-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            z-index: 1;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--gray-800);
+        }
+
+        .timeline-time {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .sidebar .menu-text {
+                opacity: 0;
+                width: 0;
+                overflow: hidden;
+            }
+            
+            .pipeline {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-bar {
+                width: 200px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, createContext, useContext } = React;
+
+        // Enhanced Database Service
+        class DatabaseService {
+            constructor() {
+                this.users = JSON.parse(localStorage.getItem('crm_users')) || [];
+                this.contacts = JSON.parse(localStorage.getItem('crm_contacts')) || [];
+                this.deals = JSON.parse(localStorage.getItem('crm_deals')) || [];
+                this.tasks = JSON.parse(localStorage.getItem('crm_tasks')) || [];
+                this.activities = JSON.parse(localStorage.getItem('crm_activities')) || [];
+                this.settings = JSON.parse(localStorage.getItem('crm_settings')) || { darkMode: false };
+                
+                // Initialize with sample data if empty
+                if (this.users.length === 0) {
+                    this.initializeSampleData();
+                }
+            }
+
+            initializeSampleData() {
+                // Create admin user
+                const adminUser = {
+                    id: '1',
+                    name: 'Admin User',
+                    email: 'admin@modemcrm.com',
+                    phone: '+1-555-0101',
+                    password: 'admin123',
+                    role: 'admin',
+                    createdAt: new Date().toISOString()
+                };
+                this.users.push(adminUser);
+                this.saveUsers();
+
+                // Create sample contacts
+                const sampleContacts = [
+                    { id: '1', name: 'John Smith', email: 'john@acme.com', phone: '+1-555-0102', company: 'Acme Inc', jobTitle: 'CEO', createdBy: '1' },
+                    { id: '2', name: 'Sarah Johnson', email: 'sarah@globex.com', phone: '+1-555-0103', company: 'Globex Corporation', jobTitle: 'Sales Director', createdBy: '1' },
+                    { id: '3', name: 'Michael Brown', email: 'michael@wayne.com', phone: '+1-555-0104', company: 'Wayne Enterprises', jobTitle: 'Procurement Manager', createdBy: '1' }
+                ];
+                this.contacts = sampleContacts;
+                this.saveContacts();
+
+                // Create sample deals
+                const sampleDeals = [
+                    { id: '1', title: 'Enterprise Software License', value: 50000, stage: 'proposal', contactId: '1', probability: 75, createdBy: '1' },
+                    { id: '2', title: 'Consulting Services Contract', value: 25000, stage: 'negotiation', contactId: '2', probability: 50, createdBy: '1' },
+                    { id: '3', title: 'Product Implementation', value: 15000, stage: 'lead', contactId: '3', probability: 25, createdBy: '1' },
+                    { id: '4', title: 'Annual Support Agreement', value: 10000, stage: 'closed-won', contactId: '1', probability: 100, createdBy: '1' }
+                ];
+                this.deals = sampleDeals;
+                this.saveDeals();
+
+                // Create sample tasks
+                const sampleTasks = [
+                    { id: '1', title: 'Follow up with John Smith', description: 'Discuss enterprise license agreement', dueDate: '2023-12-15', priority: 'high', status: 'pending', createdBy: '1' },
+                    { id: '2', title: 'Prepare proposal for Globex', description: 'Custom proposal for sales team', dueDate: '2023-12-10', priority: 'medium', status: 'in-progress', createdBy: '1' },
+                    { id: '3', title: 'Schedule product demo', description: 'Demo for Wayne Enterprises', dueDate: '2023-12-20', priority: 'low', status: 'pending', createdBy: '1' }
+                ];
+                this.tasks = sampleTasks;
+                this.saveTasks();
+
+                // Create sample activities
+                const sampleActivities = [
+                    { id: '1', type: 'deal', action: 'created', title: 'New deal created', description: 'Enterprise Software License deal added to pipeline', userId: '1', timestamp: new Date(Date.now() - 3600000).toISOString() },
+                    { id: '2', type: 'contact', action: 'updated', title: 'Contact updated', description: 'Sarah Johnson\'s information was updated', userId: '1', timestamp: new Date(Date.now() - 7200000).toISOString() },
+                    { id: '3', type: 'task', action: 'completed', title: 'Task completed', description: 'Proposal sent to Acme Inc', userId: '1', timestamp: new Date(Date.now() - 86400000).toISOString() }
+                ];
+                this.activities = sampleActivities;
+                this.saveActivities();
+            }
+
+            saveUsers() { localStorage.setItem('crm_users', JSON.stringify(this.users)); }
+            saveContacts() { localStorage.setItem('crm_contacts', JSON.stringify(this.contacts)); }
+            saveDeals() { localStorage.setItem('crm_deals', JSON.stringify(this.deals)); }
+            saveTasks() { localStorage.setItem('crm_tasks', JSON.stringify(this.tasks)); }
+            saveActivities() { localStorage.setItem('crm_activities', JSON.stringify(this.activities)); }
+            saveSettings() { localStorage.setItem('crm_settings', JSON.stringify(this.settings)); }
+
+            // User methods
+            createUser(userData) {
+                const user = {
+                    id: Date.now().toString(),
+                    ...userData,
+                    createdAt: new Date().toISOString()
+                };
+                this.users.push(user);
+                this.saveUsers();
+                return user;
+            }
+
+            findUserByEmail(email) {
+                return this.users.find(user => user.email === email);
+            }
+
+            // Contact methods
+            createContact(contactData) {
+                const contact = {
+                    id: Date.now().toString(),
+                    ...contactData,
+                    createdAt: new Date().toISOString()
+                };
+                this.contacts.push(contact);
+                this.saveContacts();
+                
+                // Log activity
+                this.logActivity('contact', 'created', `New contact ${contact.name} added`, contact.createdBy);
+                
+                return contact;
+            }
+
+            getContactsByUser(userId) {
+                return this.contacts.filter(contact => contact.createdBy === userId);
+            }
+
+            updateContact(id, updates) {
+                const index = this.contacts.findIndex(contact => contact.id === id);
+                if (index !== -1) {
+                    this.contacts[index] = { ...this.contacts[index], ...updates, updatedAt: new Date().toISOString() };
+                    this.saveContacts();
+                    
+                    // Log activity
+                    this.logActivity('contact', 'updated', `Contact ${this.contacts[index].name} updated`, updates.updatedBy || this.contacts[index].createdBy);
+                    
+                    return this.contacts[index];
+                }
+                return null;
+            }
+
+            deleteContact(id) {
+                const contact = this.contacts.find(c => c.id === id);
+                this.contacts = this.contacts.filter(contact => contact.id !== id);
+                this.saveContacts();
+                
+                // Log activity
+                if (contact) {
+                    this.logActivity('contact', 'deleted', `Contact ${contact.name} deleted`, contact.createdBy);
+                }
+            }
+
+            // Deal methods
+            createDeal(dealData) {
+                const deal = {
+                    id: Date.now().toString(),
+                    ...dealData,
+                    createdAt: new Date().toISOString()
+                };
+                this.deals.push(deal);
+                this.saveDeals();
+                
+                // Log activity
+                this.logActivity('deal', 'created', `New deal ${deal.title} added to pipeline`, deal.createdBy);
+                
+                return deal;
+            }
+
+            getDealsByUser(userId) {
+                return this.deals.filter(deal => deal.createdBy === userId);
+            }
+
+            updateDeal(id, updates) {
+                const index = this.deals.findIndex(deal => deal.id === id);
+                if (index !== -1) {
+                    this.deals[index] = { ...this.deals[index], ...updates, updatedAt: new Date().toISOString() };
+                    this.saveDeals();
+                    
+                    // Log activity if stage changed
+                    if (updates.stage && updates.stage !== this.deals[index].stage) {
+                        this.logActivity('deal', 'updated', `Deal ${this.deals[index].title} moved to ${updates.stage} stage`, updates.updatedBy || this.deals[index].createdBy);
+                    }
+                    
+                    return this.deals[index];
+                }
+                return null;
+            }
+
+            // Task methods
+            createTask(taskData) {
+                const task = {
+                    id: Date.now().toString(),
+                    ...taskData,
+                    createdAt: new Date().toISOString()
+                };
+                this.tasks.push(task);
+                this.saveTasks();
+                
+                // Log activity
+                this.logActivity('task', 'created', `New task ${task.title} created`, task.createdBy);
+                
+                return task;
+            }
+
+            getTasksByUser(userId) {
+                return this.tasks.filter(task => task.createdBy === userId);
+            }
+
+            updateTask(id, updates) {
+                const index = this.tasks.findIndex(task => task.id === id);
+                if (index !== -1) {
+                    this.tasks[index] = { ...this.tasks[index], ...updates, updatedAt: new Date().toISOString() };
+                    this.saveTasks();
+                    
+                    // Log activity if status changed to completed
+                    if (updates.status === 'completed') {
+                        this.logActivity('task', 'completed', `Task ${this.tasks[index].title} completed`, updates.updatedBy || this.tasks[index].createdBy);
+                    }
+                    
+                    return this.tasks[index];
+                }
+                return null;
+            }
+
+            // Activity methods
+            logActivity(type, action, description, userId) {
+                const activity = {
+                    id: Date.now().toString(),
+                    type,
+                    action,
+                    title: `${type.charAt(0).toUpperCase() + type.slice(1)} ${action}`,
+                    description,
+                    userId,
+                    timestamp: new Date().toISOString()
+                };
+                this.activities.unshift(activity);
+                this.saveActivities();
+                return activity;
+            }
+
+            getActivities(limit = 10) {
+                return this.activities.slice(0, limit);
+            }
+
+            // Settings methods
+            getSettings() {
+                return this.settings;
+            }
+
+            updateSettings(updates) {
+                this.settings = { ...this.settings, ...updates };
+                this.saveSettings();
+                return this.settings;
+            }
+
+            // Analytics methods
+            getDashboardStats(userId) {
+                const contacts = this.getContactsByUser(userId);
+                const deals = this.getDealsByUser(userId);
+                const tasks = this.getTasksByUser(userId);
+                
+                const totalValue = deals.reduce((sum, deal) => sum + (deal.value || 0), 0);
+                const wonDeals = deals.filter(deal => deal.stage === 'closed-won');
+                const wonValue = wonDeals.reduce((sum, deal) => sum + (deal.value || 0), 0);
+                const pendingTasks = tasks.filter(task => task.status !== 'completed').length;
+                
+                return {
+                    totalContacts: contacts.length,
+                    totalDeals: deals.length,
+                    totalTasks: tasks.length,
+                    revenue: totalValue,
+                    wonValue: wonValue,
+                    pendingTasks: pendingTasks,
+                    dealStages: {
+                        lead: deals.filter(d => d.stage === 'lead').length,
+                        proposal: deals.filter(d => d.stage === 'proposal').length,
+                        negotiation: deals.filter(d => d.stage === 'negotiation').length,
+                        closedWon: deals.filter(d => d.stage === 'closed-won').length,
+                        closedLost: deals.filter(d => d.stage === 'closed-lost').length
+                    }
+                };
+            }
+        }
+
+        // Auth Context
+        const AuthContext = createContext();
+
+        const AuthProvider = ({ children }) => {
+            const [user, setUser] = useState(null);
+            const [loading, setLoading] = useState(true);
+            const db = new DatabaseService();
+
+            useEffect(() => {
+                const token = localStorage.getItem('crm_token');
+                const userData = localStorage.getItem('crm_user');
+                if (token && userData) {
+                    setUser(JSON.parse(userData));
+                }
+                setLoading(false);
+            }, []);
+
+            const login = (email, password) => {
+                const user = db.findUserByEmail(email);
+                if (user && user.password === password) {
+                    const { password: _, ...userWithoutPassword } = user;
+                    setUser(userWithoutPassword);
+                    localStorage.setItem('crm_token', 'demo-token');
+                    localStorage.setItem('crm_user', JSON.stringify(userWithoutPassword));
+                    return { success: true, user: userWithoutPassword };
+                }
+                return { success: false, error: 'Invalid credentials' };
+            };
+
+            const signup = (userData) => {
+                const existingUser = db.findUserByEmail(userData.email);
+                if (existingUser) {
+                    return { success: false, error: 'User already exists' };
+                }
+
+                const user = db.createUser(userData);
+                const { password: _, ...userWithoutPassword } = user;
+                setUser(userWithoutPassword);
+                localStorage.setItem('crm_token', 'demo-token');
+                localStorage.setItem('crm_user', JSON.stringify(userWithoutPassword));
+                return { success: true, user: userWithoutPassword };
+            };
+
+            const logout = () => {
+                setUser(null);
+                localStorage.removeItem('crm_token');
+                localStorage.removeItem('crm_user');
+            };
+
+            const value = {
+                user,
+                login,
+                signup,
+                logout,
+                loading
+            };
+
+            return React.createElement(AuthContext.Provider, { value }, children);
+        };
+
+        const useAuth = () => {
+            const context = useContext(AuthContext);
+            if (!context) {
+                throw new Error('useAuth must be used within AuthProvider');
+            }
+            return context;
+        };
+
+        // Settings Context for Dark Mode
+        const SettingsContext = createContext();
+
+        const SettingsProvider = ({ children }) => {
+            const db = new DatabaseService();
+            const [settings, setSettings] = useState(db.getSettings());
+
+            useEffect(() => {
+                if (settings.darkMode) {
+                    document.body.classList.add('dark-mode');
+                } else {
+                    document.body.classList.remove('dark-mode');
+                }
+            }, [settings.darkMode]);
+
+            const toggleDarkMode = () => {
+                const newSettings = db.updateSettings({ darkMode: !settings.darkMode });
+                setSettings(newSettings);
+            };
+
+            const value = {
+                settings,
+                toggleDarkMode
+            };
+
+            return React.createElement(SettingsContext.Provider, { value }, children);
+        };
+
+        const useSettings = () => {
+            const context = useContext(SettingsContext);
+            if (!context) {
+                throw new Error('useSettings must be used within SettingsProvider');
+            }
+            return context;
+        };
+
+        // Private Route Component
+        const PrivateRoute = ({ children }) => {
+            const { user } = useAuth();
+            return user ? children : React.createElement(Login);
+        };
+
+        // Sidebar Component
+        const Sidebar = () => {
+            const [collapsed, setCollapsed] = useState(false);
+            const [activePage, setActivePage] = useState('dashboard');
+            const { user } = useAuth();
+
+            useEffect(() => {
+                const handleHashChange = () => {
+                    const hash = window.location.hash.replace('#', '') || 'dashboard';
+                    setActivePage(hash);
+                };
+
+                window.addEventListener('hashchange', handleHashChange);
+                handleHashChange();
+
+                return () => window.removeEventListener('hashchange', handleHashChange);
+            }, []);
+
+            const navigate = (page) => {
+                window.location.hash = page;
+            };
+
+            const menuItems = [
+                { id: 'dashboard', icon: 'fas fa-chart-pie', label: 'Dashboard' },
+                { id: 'contacts', icon: 'fas fa-users', label: 'Contacts' },
+                { id: 'deals', icon: 'fas fa-handshake', label: 'Deals' },
+                { id: 'tasks', icon: 'fas fa-tasks', label: 'Tasks' },
+                { id: 'analytics', icon: 'fas fa-chart-bar', label: 'Analytics' },
+                { id: 'calendar', icon: 'fas fa-calendar', label: 'Calendar' },
+                { id: 'reports', icon: 'fas fa-file-alt', label: 'Reports' },
+                { id: 'settings', icon: 'fas fa-cog', label: 'Settings' }
+            ];
+
+            return React.createElement('div', { className: `sidebar ${collapsed ? 'collapsed' : ''}` },
+                React.createElement('div', { className: 'sidebar-header' },
+                    !collapsed && React.createElement('div', { className: 'logo' },
+                        React.createElement('i', { className: 'fas fa-rocket logo-icon' }),
+                        React.createElement('span', null, 'ModemCRM')
+                    ),
+                    React.createElement('button', { 
+                        className: 'toggle-sidebar',
+                        onClick: () => setCollapsed(!collapsed)
+                    }, React.createElement('i', { className: collapsed ? 'fas fa-chevron-right' : 'fas fa-chevron-left' }))
+                ),
+                React.createElement('ul', { className: 'sidebar-menu' },
+                    menuItems.map(item => 
+                        React.createElement('li', {
+                            key: item.id,
+                            className: `menu-item ${activePage === item.id ? 'active' : ''}`,
+                            onClick: () => navigate(item.id)
+                        },
+                            React.createElement('i', { className: item.icon }),
+                            React.createElement('span', { className: 'menu-text' }, item.label)
+                        )
+                    )
+                )
+            );
+        };
+
+        // Topbar Component
+        const Topbar = () => {
+            const { user, logout } = useAuth();
+            const { settings, toggleDarkMode } = useSettings();
+            const [searchQuery, setSearchQuery] = useState('');
+
+            const handleLogout = () => {
+                logout();
+                window.location.hash = '#login';
+            };
+
+            return React.createElement('div', { className: 'topbar' },
+                React.createElement('div', { className: 'search-bar' },
+                    React.createElement('i', { className: 'fas fa-search' }),
+                    React.createElement('input', {
+                        type: 'text',
+                        placeholder: 'Search contacts, deals, tasks...',
+                        value: searchQuery,
+                        onChange: (e) => setSearchQuery(e.target.value)
+                    })
+                ),
+                React.createElement('div', { className: 'topbar-actions' },
+                    React.createElement('button', {
+                        className: 'theme-toggle',
+                        onClick: toggleDarkMode
+                    }, React.createElement('i', { className: settings.darkMode ? 'fas fa-sun' : 'fas fa-moon' })),
+                    React.createElement('button', {
+                        className: 'notifications'
+                    }, React.createElement('i', { className: 'fas fa-bell' })),
+                    React.createElement('div', { className: 'user-menu' },
+                        React.createElement('div', { className: 'user-avatar' },
+                            user?.name?.charAt(0) || 'U'
+                        ),
+                        React.createElement('div', { style: { display: 'flex', flexDirection: 'column' } },
+                            React.createElement('span', { style: { fontWeight: '600', fontSize: '0.875rem' } }, user?.name),
+                            React.createElement('span', { style: { fontSize: '0.75rem', color: 'var(--gray-600)' } }, user?.role)
+                        ),
+                        React.createElement('i', { className: 'fas fa-chevron-down', style: { fontSize: '0.875rem' } })
+                    )
+                )
+            );
+        };
+
+        // Login Component
+        const Login = () => {
+            const [formData, setFormData] = useState({ email: '', password: '' });
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+            const { login } = useAuth();
+
+            const handleChange = (e) => {
+                setFormData({
+                    ...formData,
+                    [e.target.name]: e.target.value
+                });
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                setError('');
+                setLoading(true);
+
+                const result = login(formData.email, formData.password);
+                if (!result.success) {
+                    setError(result.error);
+                } else {
+                    window.location.hash = '#dashboard';
+                }
+                setLoading(false);
+            };
+
+            return React.createElement('div', { className: 'auth-container' },
+                React.createElement('div', { className: 'auth-form' },
+                    React.createElement('div', { style: { textAlign: 'center', marginBottom: '2rem' } },
+                        React.createElement('i', { className: 'fas fa-rocket', style: { fontSize: '3rem', color: 'var(--primary)', marginBottom: '1rem' } }),
+                        React.createElement('h1', { style: { fontSize: '1.75rem', fontWeight: '700', color: 'var(--gray-800)' } }, 'ModemCRM'),
+                        React.createElement('p', { style: { color: 'var(--gray-600)', marginTop: '0.5rem' } }, 'Professional Business Management Platform')
+                    ),
+                    error && React.createElement('div', { className: 'error-message' }, error),
+                    React.createElement('form', { onSubmit: handleSubmit },
+                        React.createElement('div', { className: 'form-group' },
+                            React.createElement('label', { className: 'form-label' }, 'Email Address'),
+                            React.createElement('input', {
+                                type: 'email',
+                                name: 'email',
+                                className: 'form-control',
+                                value: formData.email,
+                                onChange: handleChange,
+                                required: true,
+                                placeholder: 'Enter your email'
+                            })
+                        ),
+                        React.createElement('div', { className: 'form-group' },
+                            React.createElement('label', { className: 'form-label' }, 'Password'),
+                            React.createElement('input', {
+                                type: 'password',
+                                name: 'password',
+                                className: 'form-control',
+                                value: formData.password,
+                                onChange: handleChange,
+                                required: true,
+                                placeholder: 'Enter your password'
+                            })
+                        ),
+                        React.createElement('button', { 
+                            type: 'submit', 
+                            disabled: loading, 
+                            className: 'btn btn-primary btn-full'
+                        }, loading ? 'Logging in...' : 'Login to Your Account')
+                    ),
+                    React.createElement('p', { style: { textAlign: 'center', marginTop: '2rem', color: 'var(--gray-600)' } },
+                        "Don't have an account? ",
+                        React.createElement('a', { 
+                            href: '#', 
+                            onClick: (e) => {
+                                e.preventDefault();
+                                window.location.hash = '#signup';
+                            },
+                            style: { color: 'var(--primary)', fontWeight: '500' }
+                        }, 'Create one now')
+                    ),
+                    React.createElement('div', { style: { marginTop: '2rem', padding: '1.5rem', background: 'var(--gray-100)', borderRadius: 'var(--radius)', fontSize: '0.875rem' } },
+                        React.createElement('p', { style: { fontWeight: '600', marginBottom: '0.5rem' } }, 'Demo Credentials:'),
+                        React.createElement('p', { style: { marginBottom: '0.25rem' } }, 'Email: admin@modemcrm.com'),
+                        React.createElement('p', null, 'Password: admin123')
+                    )
+                )
+            );
+        };
+
+        // Signup Component (similar structure to Login but for registration)
+
+        // Dashboard Component
+        const Dashboard = () => {
+            const { user } = useAuth();
+            const db = new DatabaseService();
+            const [stats, setStats] = useState(null);
+            const [recentActivities, setRecentActivities] = useState([]);
+
+            useEffect(() => {
+                if (user) {
+                    setStats(db.getDashboardStats(user.id));
+                    setRecentActivities(db.getActivities(5));
+                }
+            }, [user]);
+
+            if (!stats) {
+                return React.createElement('div', null,
+                    React.createElement(Sidebar),
+                    React.createElement('div', { className: 'main-content' },
+                        React.createElement(Topbar),
+                        React.createElement('div', { className: 'content' },
+                            React.createElement('div', { style: { textAlign: 'center', padding: '3rem' } }, 'Loading dashboard...')
+                        )
+                    )
+                );
+            }
+
+            return React.createElement('div', { className: 'app-container' },
+                React.createElement(Sidebar),
+                React.createElement('div', { className: 'main-content' },
+                    React.createElement(Topbar),
+                    React.createElement('div', { className: 'content' },
+                        React.createElement('div', { className: 'page-header' },
+                            React.createElement('h1', { className: 'page-title' }, 'Dashboard Overview'),
+                            React.createElement('div', { className: 'page-actions' },
+                                React.createElement('button', { className: 'btn btn-outline' },
+                                    React.createElement('i', { className: 'fas fa-download' }),
+                                    'Export Report'
+                                ),
+                                React.createElement('button', { className: 'btn btn-primary' },
+                                    React.createElement('i', { className: 'fas fa-plus' }),
+                                    'Add Record'
+                                )
+                            )
+                        ),
+
+                        React.createElement('div', { className: 'stats-grid' },
+                            React.createElement('div', { className: 'stat-card' },
+                                React.createElement('div', { className: 'stat-header' },
+                                    React.createElement('div', { className: 'stat-title' }, 'Total Contacts'),
+                                    React.createElement('div', { className: 'stat-icon' },
+                                        React.createElement('i', { className: 'fas fa-users' })
+                                    )
+                                ),
+                                React.createElement('div', { className: 'stat-value' }, stats.totalContacts),
+                                React.createElement('div', { className: 'stat-change' },
+                                    React.createElement('i', { className: 'fas fa-arrow-up' }),
+                                    '12% from last month'
+                                )
+                            ),
+                            React.createElement('div', { className: 'stat-card warning' },
+                                React.createElement('div', { className: 'stat-header' },
+                                    React.createElement('div', { className: 'stat-title' }, 'Active Deals'),
+                                    React.createElement('div', { className: 'stat-icon' },
+                                        React.createElement('i', { className: 'fas fa-handshake' })
+                                    )
+                                ),
+                                React.createElement('div', { className: 'stat-value' }, stats.totalDeals),
+                                React.createElement('div', { className: 'stat-value', style: { fontSize: '1rem', color: 'var(--warning)' } }, `$${stats.revenue.toLocaleString()}`)
+                            ),
+                            React.createElement('div', { className: 'stat-card success' },
+                                React.createElement('div', { className: 'stat-header' },
+                                    React.createElement('div', { className: 'stat-title' }, 'Revenue Won'),
+                                    React.createElement('div', { className: 'stat-icon' },
+                                        React.createElement('i', { className: 'fas fa-dollar-sign' })
+                                    )
+                                ),
+                                React.createElement('div', { className: 'stat-value' }, `$${stats.wonValue.toLocaleString()}`),
+                                React.createElement('div', { className: 'stat-change' },
+                                    React.createElement('i', { className: 'fas fa-arrow-up' }),
+                                    '8% from last quarter'
+                                )
+                            ),
+                            React.createElement('div', { className: 'stat-card danger' },
+                                React.createElement('div', { className: 'stat-header' },
+                                    React.createElement('div', { className: 'stat-title' }, 'Pending Tasks'),
+                                    React.createElement('div', { className: 'stat-icon' },
+                                        React.createElement('i', { className: 'fas fa-tasks' })
+                                    )
+                                ),
+                                React.createElement('div', { className: 'stat-value' }, stats.pendingTasks),
+                                React.createElement('div', { className: 'stat-change negative' },
+                                    React.createElement('i', { className: 'fas fa-exclamation-circle' }),
+                                    'Attention needed'
+                                )
+                            )
+                        ),
+
+                        React.createElement('div', { className: 'charts-grid' },
+                            React.createElement('div', { className: 'chart-container' },
+                                React.createElement('div', { className: 'card-header' },
+                                    React.createElement('h3', { className: 'card-title' }, 'Deal Pipeline'),
+                                    React.createElement('button', { className: 'btn btn-outline' }, 'View All')
+                                ),
+                                React.createElement('div', { className: 'pipeline' },
+                                    ['lead', 'proposal', 'negotiation', 'closed-won', 'closed-lost'].map(stage => 
+                                        React.createElement('div', { key: stage, className: 'pipeline-stage' },
+                                            React.createElement('div', { className: `stage-header stage-${stage}` },
+                                                `${stage.charAt(0).toUpperCase() + stage.slice(1).replace('-', ' ')} (${stats.dealStages[stage]})`
+                                            ),
+                                            db.getDealsByUser(user.id)
+                                                .filter(deal => deal.stage === stage)
+                                                .map(deal => 
+                                                    React.createElement('div', { key: deal.id, className: 'deal-card' },
+                                                        React.createElement('h4', null, deal.title),
+                                                        React.createElement('div', { className: 'deal-value' }, `$${deal.value?.toLocaleString()}`),
+                                                        React.createElement('div', { className: 'deal-contact' }, 
+                                                            db.contacts.find(c => c.id === deal.contactId)?.name || 'Unknown'
+                                                        ),
+                                                        React.createElement('div', { style: { marginTop: '0.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
+                                                            React.createElement('div', { className: `badge badge-${deal.probability > 70 ? 'success' : deal.probability > 40 ? 'warning' : 'danger'}` },
+                                                                `${deal.probability}% chance`
+                                                            ),
+                                                            React.createElement('i', { className: 'fas fa-grip-vertical', style: { color: 'var(--gray-400)' } })
+                                                        )
+                                                    )
+                                                )
+                                        )
+                                    )
+                                )
+                            ),
+                            React.createElement('div', { className: 'chart-container' },
+                                React.createElement('div', { className: 'card-header' },
+                                    React.createElement('h3', { className: 'card-title' }, 'Recent Activity')
+                                ),
+                                React.createElement('div', { className: 'activity-timeline' },
+                                    recentActivities.map(activity => 
+                                        React.createElement('div', { key: activity.id, className: 'timeline-item' },
+                                            React.createElement('div', { className: 'timeline-icon' },
+                                                React.createElement('i', { className: 
+                                                    activity.type === 'deal' ? 'fas fa-handshake' : 
+                                                    activity.type === 'contact' ? 'fas fa-user' : 
+                                                    'fas fa-tasks'
+                                                })
+                                            ),
+                                            React.createElement('div', { className: 'timeline-content' },
+                                                React.createElement('div', { className: 'timeline-title' }, activity.title),
+                                                React.createElement('p', { style: { fontSize: '0.875rem', color: 'var(--gray-600)', marginBottom: '0.25rem' } }, activity.description),
+                                                React.createElement('div', { className: 'timeline-time' },
+                                                    new Date(activity.timestamp).toLocaleString()
+                                                )
+                                            )
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            );
+        };
+
+        // Contacts, Deals, Tasks components with similar enhanced structure
+
+        // Main App Component
+        const App = () => {
+            const { user, loading } = useAuth();
+            const { settings } = useSettings();
+            const [currentPage, setCurrentPage] = useState('dashboard');
+
+            useEffect(() => {
+                const handleHashChange = () => {
+                    const hash = window.location.hash.replace('#', '') || 'dashboard';
+                    setCurrentPage(hash);
+                };
+
+                window.addEventListener('hashchange', handleHashChange);
+                handleHashChange();
+
+                return () => window.removeEventListener('hashchange', handleHashChange);
+            }, []);
+
+            if (loading) {
+                return React.createElement('div', { className: 'auth-container' },
+                    React.createElement('div', { style: { color: 'white', fontSize: '1.2rem' } }, 
+                        React.createElement('i', { className: 'fas fa-spinner fa-spin', style: { marginRight: '0.5rem' } }),
+                        'Loading...'
+                    )
+                );
+            }
+
+            if (!user) {
+                if (currentPage === 'signup') {
+                    // Return Signup component here
+                    return React.createElement('div', null, 'Signup Page - To be implemented');
+                }
+                return React.createElement(Login);
+            }
+
+            // For now, we'll just return the Dashboard
+            // In a full implementation, you would switch between components based on currentPage
+            return React.createElement(Dashboard);
+        };
+
+        // Render the App
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(
+            React.createElement(AuthProvider, null,
+                React.createElement(SettingsProvider, null,
+                    React.createElement(App)
+                )
+            )
+        );
+    </script>
+</body>
+</html>
